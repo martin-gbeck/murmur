@@ -32,12 +32,12 @@ private final class MockClient: TranscriptionClient {
     @Test func sendsSystemPromptRawTextAndConfiguredModel() async {
         let (client, formatter, settings) = makeFixture(suite: "murmur.fmt.send")
         client.completeResult = .success("Cleaned.")
-        settings.formatModel = "gpt-4o-mini"
+        settings.formatModel = "another-model"
         let result = await formatter.format("um, raw text")
         #expect(result == "Cleaned.")
         #expect(client.receivedSystem == TranscriptFormatter.systemPrompt)
         #expect(client.receivedUser == "um, raw text")
-        #expect(client.receivedModel == "gpt-4o-mini")
+        #expect(client.receivedModel == "another-model")
     }
 
     @Test func promptContainsTheCoreRules() {

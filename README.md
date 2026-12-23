@@ -49,17 +49,17 @@ That's the whole setup. If something is missing later, a "Fix permissions…" it
 
 ## Costs
 
-| Usage | STT (gpt-4o-mini-transcribe, $0.003/min) | Formatting | Monthly |
+| Usage | STT (gpt-transcribe, $0.0045/min) | Formatting | Monthly |
 |---|---|---|---|
-| 10 min/day | $0.90 | ~$0.20 | **~$1.10** |
-| 60 min/day | $5.40 | ~$1.00 | **~$6.40** |
+| 10 min/day | $1.35 | ~$0.15 | **~$1.50** |
+| 60 min/day | $8.10 | ~$0.80 | **~$8.90** |
 
 What the $15 a subscription charges per month buys you here:
 
 | Mode | Minutes | Hours | Words (~140 wpm) |
 |---|---|---|---|
-| With AI cleanup (default) | ~4,500 | ~75 | ~600,000 |
-| Raw transcription (Format text off) | ~5,000 | ~83 | ~700,000 |
+| With AI cleanup (default) | ~3,000 | ~50 | ~425,000 |
+| Raw transcription (Format text off) | ~3,300 | ~55 | ~465,000 |
 
 A quiet month costs cents.
 
@@ -78,8 +78,8 @@ defaults write dev.martin.murmur formatToggleHotkey "ctrl+alt+f"
 defaults write dev.martin.murmur pasteRestoreDelayMs 500
 
 # Models, if you want different ones
-defaults write dev.martin.murmur sttModel "whisper-1"
-defaults write dev.martin.murmur formatModel "gpt-4o-mini"
+defaults write dev.martin.murmur sttModel "gpt-transcribe"
+defaults write dev.martin.murmur formatModel "gpt-6-luna"
 
 # Incremental transcription (on by default): transcribe at speech pauses while
 # you're still talking, so the wait when you stop is only the final chunk

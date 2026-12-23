@@ -25,8 +25,8 @@ final class Settings {
 
     static let registrationDefaults: [String: Any] = [
         Keys.formatText: true,
-        Keys.sttModel: "gpt-4o-mini-transcribe",
-        Keys.formatModel: "gpt-4o-mini",
+        Keys.sttModel: "gpt-transcribe",
+        Keys.formatModel: "gpt-6-luna",
         Keys.language: "auto",
         Keys.maxRecordingSeconds: 600,
         Keys.playSounds: true,
@@ -54,12 +54,12 @@ final class Settings {
     }
 
     var sttModel: String {
-        get { defaults.string(forKey: Keys.sttModel) ?? "gpt-4o-mini-transcribe" }
+        get { defaults.string(forKey: Keys.sttModel) ?? "gpt-transcribe" }
         set { defaults.set(newValue, forKey: Keys.sttModel) }
     }
 
     var formatModel: String {
-        get { defaults.string(forKey: Keys.formatModel) ?? "gpt-4o-mini" }
+        get { defaults.string(forKey: Keys.formatModel) ?? "gpt-6-luna" }
         set { defaults.set(newValue, forKey: Keys.formatModel) }
     }
 

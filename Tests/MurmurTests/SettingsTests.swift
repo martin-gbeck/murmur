@@ -12,8 +12,8 @@ import Testing
     @Test func registeredDefaults() {
         let settings = freshSettings(suite: "dev.martin.murmur.tests.defaults")
         #expect(settings.formatText)
-        #expect(settings.sttModel == "gpt-4o-mini-transcribe")
-        #expect(settings.formatModel == "gpt-4o-mini")
+        #expect(settings.sttModel == "gpt-transcribe")
+        #expect(settings.formatModel == "gpt-6-luna")
         #expect(settings.language == "auto")
         #expect(settings.maxRecordingSeconds == 600)
         #expect(settings.playSounds)
@@ -26,10 +26,10 @@ import Testing
         let settings = freshSettings(suite: "dev.martin.murmur.tests.writes")
         settings.formatText = false
         settings.language = "da"
-        settings.sttModel = "whisper-1"
+        settings.sttModel = "another-model"
         #expect(!settings.formatText)
         #expect(settings.language == "da")
-        #expect(settings.sttModel == "whisper-1")
+        #expect(settings.sttModel == "another-model")
         UserDefaults(suiteName: "dev.martin.murmur.tests.writes")?
             .removePersistentDomain(forName: "dev.martin.murmur.tests.writes")
     }

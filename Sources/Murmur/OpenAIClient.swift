@@ -44,35 +44,24 @@ final class OpenAIClient: TranscriptionClient {
 
     // MARK: - Transcription
 
+    /// Used when OpenAI refuses the model in Settings, e.g. one set by hand that has since shut down.
+    static let fallbackModel = "gpt-transcribe"
+
     func transcribe(_ audio: URL) async throws -> String {
         let model = settings.sttModel
         do {
             return try await transcribeOnce(audio, model: model)
-        } catch let error as APIError where error.mentionsModel && model != "whisper-1" {
-            NSLog("Murmur: STT model '%@' rejected (%@) — falling back to whisper-1", model, error.shortMessage)
-            return try await transcribeOnce(audio, model: "whisper-1")
+        } catch let error as APIError where error.mentionsModel && model != Self.fallbackModel {
+            NSLog("Murmur: STT model '%@' rejected (%@), using %@", model, error.shortMessage, Self.fallbackModel)
+            return try await transcribeOnce(audio, model: Self.fallbackModel)
         }
     }
 
     private func transcribeOnce(_ audio: URL, model: String) async throws -> String {
         let key = try requireKey()
         let boundary = "murmur-\(UUID().uuidString)"
-
-        var body = Data()
-        func formField(_ name: String, _ value: String) {
-            body.appendString("--\(boundary)\r\n")
-            body.appendString("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n")
-            body.appendString("\(value)\r\n")
-        }
-        formField("model", model)
-        if settings.language != "auto" {
-            formField("language", settings.language)
-        }
-        body.appendString("--\(boundary)\r\n")
-        body.appendString("Content-Disposition: form-data; name=\"file\"; filename=\"\(audio.lastPathComponent)\"\r\n")
-        body.appendString("Content-Type: audio/wav\r\n\r\n")
-        body.append(try Data(contentsOf: audio))
-        body.appendString("\r\n--\(boundary)--\r\n")
+        let body = Self.transcriptionBody(
+            try Data(contentsOf: audio), filename: audio.lastPathComponent, model: model, language: settings.language, boundary: boundary)
 
         var request = URLRequest(url: URL(string: "https://api.openai.com/v1/audio/transcriptions")!)
         request.httpMethod = "POST"
@@ -88,24 +77,35 @@ final class OpenAIClient: TranscriptionClient {
         return decoded.text
     }
 
+    /// The upload form. gpt-transcribe takes `languages`, a list, where the older models took `language`.
+    static func transcriptionBody(_ audio: Data, filename: String, model: String, language: String, boundary: String) -> Data {
+        var body = Data()
+        func formField(_ name: String, _ value: String) {
+            body.appendString("--\(boundary)\r\n")
+            body.appendString("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n")
+            body.appendString("\(value)\r\n")
+        }
+        formField("model", model)
+        if language != "auto" {
+            formField("languages[]", language)
+        }
+        body.appendString("--\(boundary)\r\n")
+        body.appendString("Content-Disposition: form-data; name=\"file\"; filename=\"\(filename)\"\r\n")
+        body.appendString("Content-Type: audio/wav\r\n\r\n")
+        body.append(audio)
+        body.appendString("\r\n--\(boundary)--\r\n")
+        return body
+    }
+
     // MARK: - Chat completion
 
     func complete(system: String, user: String, model: String) async throws -> String {
         let key = try requireKey()
-        let payload: [String: Any] = [
-            "model": model,
-            "temperature": 0,
-            "messages": [
-                ["role": "system", "content": system],
-                ["role": "user", "content": user],
-            ],
-        ]
-
         var request = URLRequest(url: URL(string: "https://api.openai.com/v1/chat/completions")!)
         request.httpMethod = "POST"
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+        request.httpBody = try JSONSerialization.data(withJSONObject: Self.chatPayload(system: system, user: user, model: model))
 
         let data = try await send(request, label: "Formatting")
         struct Response: Decodable {
@@ -121,6 +121,19 @@ final class OpenAIClient: TranscriptionClient {
             throw APIError("Formatting failed: unreadable response")
         }
         return content
+    }
+
+    /// Reasoning is off: a clean-up needs none, and gpt-6-luna refuses temperature 0 with it on.
+    static func chatPayload(system: String, user: String, model: String) -> [String: Any] {
+        [
+            "model": model,
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "messages": [
+                ["role": "system", "content": system],
+                ["role": "user", "content": user],
+            ],
+        ]
     }
 
     // MARK: - Plumbing
