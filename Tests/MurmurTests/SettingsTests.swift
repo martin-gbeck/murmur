@@ -34,6 +34,17 @@ import Testing
             .removePersistentDomain(forName: "dev.martin.murmur.tests.writes")
     }
 
+    /// The old README told people to save these with `defaults write`.
+    @Test func aSavedModelThatShutDownGivesTheDefault() {
+        let suite = "dev.martin.murmur.tests.retired"
+        let settings = freshSettings(suite: suite)
+        settings.sttModel = "whisper-1"
+        settings.formatModel = "gpt-4o-mini"
+        #expect(settings.sttModel == "gpt-transcribe")
+        #expect(settings.formatModel == "gpt-6-luna")
+        UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+    }
+
     // Deliberately NO test that calls settings.apiKey: it reads the user's real
     // Keychain item, and the test binary's ad-hoc signature differs from the
     // app's, so macOS blocks the suite on a GUI password prompt.

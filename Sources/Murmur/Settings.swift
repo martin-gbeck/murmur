@@ -53,13 +53,23 @@ final class Settings {
         set { defaults.set(newValue, forKey: Keys.formatText) }
     }
 
+    /// Models OpenAI shuts down in January and February 2027. One saved by hand reads as the default.
+    static let retiredModels: Set = [
+        "whisper-1", "gpt-4o-transcribe", "gpt-4o-mini-transcribe", "gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini",
+    ]
+
+    private func model(_ key: String, default current: String) -> String {
+        guard let saved = defaults.string(forKey: key), !Self.retiredModels.contains(saved) else { return current }
+        return saved
+    }
+
     var sttModel: String {
-        get { defaults.string(forKey: Keys.sttModel) ?? "gpt-transcribe" }
+        get { model(Keys.sttModel, default: "gpt-transcribe") }
         set { defaults.set(newValue, forKey: Keys.sttModel) }
     }
 
     var formatModel: String {
-        get { defaults.string(forKey: Keys.formatModel) ?? "gpt-6-luna" }
+        get { model(Keys.formatModel, default: "gpt-6-luna") }
         set { defaults.set(newValue, forKey: Keys.formatModel) }
     }
 
