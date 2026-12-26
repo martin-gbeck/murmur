@@ -1,10 +1,10 @@
 # Murmur
 
-A lightweight, open-source, pay-as-you-go alternative to premium dictation services. Hold a hotkey, speak, and polished text lands in whatever app you're typing in.
+A lightweight, open-source, pay-as-you-go alternative to premium dictation services. Press a hotkey, speak, press it again, and polished text lands in whatever app you're typing in.
 
-The entire app is about half a megabyte of native Swift. Bring your own OpenAI API key and pay for what you actually dictate: $15, the price of one month's subscription elsewhere, buys roughly 75 hours or 600,000 words of dictation here. Typical use lands near $1/month. No account, no server, no telemetry: your audio goes from your mic to OpenAI and the text lands at your cursor.
+The entire app is about half a megabyte of native Swift. Bring your own OpenAI API key and pay for what you actually dictate: $15, the price of one month's subscription elsewhere, buys roughly 53 hours or 450,000 words of dictation here. Ten minutes a day costs about $1.40 a month. No account, no server, no telemetry: your audio goes from your mic to OpenAI and the text lands at your cursor.
 
-> Hero GIF placeholder: record `ctrl+option+space` → speak → text appears in the focused app.
+<!-- Hero GIF goes here: record `ctrl+option+space` → speak → text appears in the focused app. -->
 
 ## How it works
 
@@ -16,49 +16,64 @@ The menu bar is the entire UI. No Dock icon, no settings window.
 
 ## Install
 
-**Requirements:** Apple Silicon Mac, macOS 14+, an [OpenAI API key](https://platform.openai.com/api-keys).
+**Requirements:** Apple Silicon Mac, macOS 14+, an OpenAI API key (next section).
+
+### Get an OpenAI API key
+
+1. Sign up or log in at [platform.openai.com](https://platform.openai.com). OpenAI asks for a phone number before your first key.
+2. Add credit on the [billing page](https://platform.openai.com/settings/organization/billing/overview). The smallest purchase is $5, and it expires after a year. A ChatGPT subscription is billed separately and does not pay for this.
+3. Create a key on the [API keys page](https://platform.openai.com/api-keys) and copy it right away: it starts with `sk-` and is shown only once.
 
 ### Option 1: download a release
 
-1. Download `Murmur.zip` from [Releases](../../releases), unzip, drag `Murmur.app` to `/Applications`.
-2. macOS will block the first launch because the app is not notarized. Either:
-   - System Settings → Privacy & Security → scroll down → **Open Anyway**, or
-   - `xattr -dr com.apple.quarantine /Applications/Murmur.app`
-3. Launch. This is normal for small open-source Mac tools; build from source if you prefer.
+1. Download `Murmur.zip` from [Releases](../../releases), unzip it, and drag `Murmur.app` to `/Applications`.
+2. Open it. macOS blocks the first launch because the app is not notarized by Apple. Close the warning, then either:
+   - go to System Settings → Privacy & Security, scroll down and click **Open Anyway**, or
+   - run `xattr -dr com.apple.quarantine /Applications/Murmur.app` in Terminal and open the app again.
 
-### Option 2: build from source (always clean, no Gatekeeper friction)
+### Option 2: build from source (no Gatekeeper warning)
 
-Requires only the Xcode Command Line Tools (`xcode-select --install`).
-
-Clone the repo (or download the ZIP via the green **Code** button and unzip it), then from the project folder:
+Requires Swift 6 or newer, which comes with the Xcode Command Line Tools from version 16. Install them with `xcode-select --install`, and check with `swift --version`. You don't need Xcode itself.
 
 ```bash
+git clone https://github.com/martin-gbeck/murmur.git
+cd murmur
 ./packaging/build.sh
 cp -r dist/Murmur.app /Applications/
+open /Applications/Murmur.app
 ```
 
-`build.sh` compiles a release build and assembles `dist/Murmur.app`. Because you built it locally there's no quarantine flag, so it launches with no Gatekeeper prompt.
+No git? Download the ZIP from the green **Code** button, unzip it, and run the last three lines from the unzipped folder.
+
+`build.sh` compiles a release build and assembles `dist/Murmur.app`. An app you built yourself is not quarantined, so macOS opens it without a warning.
+
+**Updating:** quit Murmur from its menu and delete the old `/Applications/Murmur.app` before you copy the new one in. The app is not signed with a fixed identity, so macOS treats each version as a new app: in System Settings → Privacy & Security → Accessibility, remove Murmur with the minus button, add it again, and relaunch. If macOS asks for your password so the new version can read the saved API key, enter it and click **Always Allow**.
 
 ## First launch
 
-1. **API key**: Murmur immediately asks for your OpenAI API key. It is stored in the macOS Keychain, never on disk, never sent anywhere except `api.openai.com`.
-2. **Accessibility**: macOS then prompts for Accessibility access (needed to paste text at your cursor). Grant it in System Settings, then **relaunch Murmur** (a macOS quirk: the grant only takes effect on relaunch).
+1. **API key**: Murmur asks for your OpenAI API key as soon as it opens. Paste it in and click Save. It is stored in the macOS Keychain, never on disk, never sent anywhere except `api.openai.com`.
+2. **Accessibility**: macOS then prompts for Accessibility access (needed to paste text at your cursor). Grant it in System Settings, then **relaunch Murmur**: click the microphone in the menu bar, choose Quit, and open the app again. The grant only takes effect on relaunch.
 3. **Microphone**: macOS asks automatically the first time you record.
+4. **Try it**: click into any text field, press `ctrl+option+space`, say a sentence, and press it again.
 
-That's the whole setup. If something is missing later, a "Fix permissions…" item appears in the menu.
+Murmur reports errors as notifications, so allow those when macOS asks.
+
+If something is missing later, a "Fix permissions…" item appears in the menu.
 
 ## Costs
 
+OpenAI's [list prices](https://developers.openai.com/api/docs/pricing) on 26 December 2026. Formatting uses gpt-6-luna.
+
 | Usage | STT (gpt-transcribe, $0.0045/min) | Formatting | Monthly |
 |---|---|---|---|
-| 10 min/day | $1.35 | ~$0.15 | **~$1.50** |
-| 60 min/day | $8.10 | ~$0.80 | **~$8.90** |
+| 10 min/day | $1.35 | ~$0.05 | **~$1.40** |
+| 60 min/day | $8.10 | ~$0.30 | **~$8.40** |
 
 What the $15 a subscription charges per month buys you here:
 
 | Mode | Minutes | Hours | Words (~140 wpm) |
 |---|---|---|---|
-| With AI cleanup (default) | ~3,000 | ~50 | ~425,000 |
+| With AI cleanup (default) | ~3,200 | ~53 | ~450,000 |
 | Raw transcription (Format text off) | ~3,300 | ~55 | ~465,000 |
 
 A quiet month costs cents.
@@ -77,7 +92,9 @@ defaults write dev.martin.murmur formatToggleHotkey "ctrl+alt+f"
 # Clipboard restore delay in ms (increase if some app pastes the OLD clipboard)
 defaults write dev.martin.murmur pasteRestoreDelayMs 500
 
-# Models, if you want different ones
+# Models (these are the defaults). A replacement must accept the same request:
+# languages[] for sttModel, reasoning_effort "none" for formatModel.
+# Models that OpenAI shuts down in early 2027 are ignored.
 defaults write dev.martin.murmur sttModel "gpt-transcribe"
 defaults write dev.martin.murmur formatModel "gpt-6-luna"
 
@@ -101,10 +118,16 @@ To synthesize the Cmd+V keystroke that pastes the transcript into the focused ap
 In the macOS Keychain (service `dev.martin.murmur`). Never in a file, never in UserDefaults.
 
 **Pasting does nothing in password fields or some terminals.**
-Secure input fields silently swallow synthetic keystrokes and there is no reliable way to detect them. Your transcript is never lost: it stays on the clipboard and in History (menu bar → History).
+Secure input fields silently swallow synthetic keystrokes and there is no reliable way to detect them. Your transcript is not lost: use "Copy last transcript" in the menu, or pick it from History.
 
 **The transcription failed. Is my dictation gone?**
-No. The recording is kept and the menu gets a "Retry last recording" item. The transcript history also lives in `~/Library/Application Support/Murmur/history.jsonl` (toggleable).
+No. The recording is kept until you start the next one, and until then the menu has a "Retry last recording" item. The transcript history also lives in `~/Library/Application Support/Murmur/history.jsonl` (toggleable).
+
+**It says "Transcription failed" with 401 or 429.**
+401 means OpenAI refused the key: paste it again with "Set API key…" in the menu. 429 with `insufficient_quota` means the account has no credit: add some on the [billing page](https://platform.openai.com/settings/organization/billing/overview). "Retry last recording" then sends the same recording again.
+
+**Nothing happens when I press the hotkey.**
+Another app or a macOS shortcut may already use it. Pick a different one with "Change dictation hotkey…" in the menu.
 
 **Nothing pastes after I granted Accessibility.**
 Relaunch Murmur. macOS applies the grant only to newly launched processes. During development the grant attaches to whatever launches the binary (your terminal); the packaged .app gets its own grant.
